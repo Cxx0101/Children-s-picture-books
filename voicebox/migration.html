@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>月亮池旧版迁移</title>
+<p>请前往 <a href="http://127.0.0.1:8770/">绘本工作室</a> 使用新版配音功能。</p>
+<script>
+if(location.hash==='#migrate' && window.opener){
+ const old=JSON.parse(localStorage.studio||'{}')
+ window.opener.postMessage({migration:true,prefs:old.prefs,takes:old.takes,stars:old.stars},'http://127.0.0.1:8770')
+ window.close()
+}
+</script>

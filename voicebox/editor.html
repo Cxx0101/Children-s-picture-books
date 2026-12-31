@@ -1,0 +1,224 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>月亮池 · 绘本配音室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#173e3e;font:14px/1.7 "Microsoft YaHei",sans-serif}header,footer,nav{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between}header{padding:16px 4%;border-bottom:1px solid #ddd;background:#fffefa}strong{font-size:21px}small{color:#677e7c;font-size:13px}button,select,input,textarea{font:inherit;color:inherit;accent-color:#166b5e}button,select,input[type=password],input[type=text]{border:1px solid #ceddd6;border-radius:9px;background:white;padding:9px 12px;cursor:pointer}button:hover,.on{background:#dfefe9;color:#105b4a}main{width:94%;max-width:1420px;margin:24px auto;display:grid;grid-template-columns:226px 1fr 322px;gap:20px}aside,article,section,dialog{min-width:0;background:#fffefa;border:1px solid #dfe3dd;border-radius:16px;padding:20px}aside{padding:12px;max-height:83vh;overflow:auto}aside button{display:flex;align-items:center;gap:10px;width:100%;margin:3px 0;padding:8px 5px;background:none;border:0;text-align:left}aside img{width:64px;border-radius:6px}aside small{display:block;font-size:11px}h2,h3{margin:0 0 14px}h1{margin:0;font-size:23px}#pic{display:block;width:100%;border-radius:12px;margin:16px 0;aspect-ratio:16/9}textarea{background:#fafaf6;border:1px solid #dce2dc;border-radius:10px;width:100%;resize:vertical;font-size:18px;padding:14px;line-height:1.9;height:150px;margin-top:12px}input,select{width:100%}label{display:block;font-weight:bold;margin:16px 0 6px}output{float:right;color:#186353}.primary{background:#176657;color:white;padding:13px;width:100%;border:none;font-size:16px;margin:15px 0}.primary:hover{background:#125142;color:white}a{color:#146b60}#msg{color:#9c5625}#list{max-height:340px;overflow:auto}audio{width:100%;height:36px;margin:6px 0}section div div{border-top:1px solid #ddd;padding:10px 0}dialog{width:390px;color:inherit}dialog::backdrop{background:#123a4266}#fav{font-size:18px;color:#986007}#actions{margin-top:16px}button:disabled{opacity:.5}
+@media(max-width:1060px){main{grid-template-columns:1fr 300px}aside{grid-column:1/-1;display:flex;padding:6px}aside button{min-width:175px}aside h3{display:none}}@media(max-width:730px){main{display:block}article,section{margin-top:12px;padding:14px}header small{display:none}nav{flex-wrap:wrap}aside{flex-wrap:nowrap}strong{font-size:17px}}
+#msg{overflow-wrap:anywhere}#extra{margin-top:10px}#resHint{display:block;margin-top:5px}</style>
+<style>nav,header{flex-wrap:wrap}#extras{padding:9px 4%;gap:7px}#extras button{padding:6px 11px}#extras small{margin-left:auto}#pic{object-fit:contain}#history a{display:block;margin:10px 0}#history{max-height:85vh;overflow:auto}#libSelect{margin:6px 0}#list{overflow-wrap:anywhere}</style>
+<header><nav><button id="back">← 作品库</button><strong id="booktitle"></strong></nav><nav><button id="folder">项目目录</button><button id="versions">历史与成片</button><button id="config">接口设置</button><button id="movie">一键合成视频</button></nav></header>
+<nav id="extras"><button id="importOld" hidden>迁移旧版音色</button><button id="defaults">设为主题默认</button><button id="image">导入本镜图片</button><button id="video">导入本镜视频</button><button id="preview">预览视频</button><button id="score">导入配乐</button><small id="assets"></small></nav>
+<dialog id="player"><footer><h2>分镜预览</h2><button onclick="this.closest('dialog').close()">关闭</button></footer><video controls id="clip" style="width:min(780px,82vw)"></video></dialog><dialog id="history"><footer><h2>历史与成片</h2><button onclick="this.closest('dialog').close()">关闭</button></footer><button id="zip">备份本书</button><div id="exports"></div><label>恢复之前的编辑版本</label><select id="revisions"></select><button id="restore">恢复所选版本</button></dialog>
+<main><aside id="rail"></aside><article><footer><h1 id="title"></h1><small id="saved">正在加载</small></footer><img id="pic"><nav id="roles"></nav><textarea maxlength="600" id="words"></textarea><footer><small id="count"></small><button id="reset">恢复原文</button></footer><nav id="actions"><button id="batch">批量生成</button><button id="export">导出配音方案</button></nav></article>
+<section><footer><h2>声音设置</h2><button id="preset">收藏为预设</button></footer><select id="libSelect"></select><nav id="eng"></nav><label>音色</label><nav><select id="voice"></select><button id="fav" title="收藏音色">☆</button></nav><input type=text hidden id="extra" placeholder="平台音色 ID"><div id="resourceBox" hidden><label>豆包音色类型</label><select id="resource"><option value="auto">自动识别（按 ID 推测）</option><option value="doubao-seed-tts-3.0">公共音色 3.0</option><option value="seed-tts-2.0">公共音色 2.0</option><option value="seed-tts-1.0">公共音色 1.0</option><option value="seed-icl-2.0">声音复刻 2.0</option><option value="seed-icl-1.0">声音复刻 1.0</option></select><small id="resHint"></small></div><label>语速 <output id="speedval"></output></label><input type=range min=70 max=130 step=5 id="speed"><label>音调 <output id="pitchval"></output></label><input type=range min=-4 max=4 id="pitch"><small id="note"></small><button id="go" class="primary">▶　生成试听</button><div id="msg"></div><h3>试听对比</h3><div id="list"></div></section></main>
+<dialog id="dlg"><footer><h2>接口设置</h2><button id="close">关闭</button></footer><p>凭证由当前系统账户加密保存，重启自动加载。云端合成会将所选文字发送给对应平台，可能产生费用。</p><select id="provider"><option>豆包</option><option>MiniMax</option></select><div id="auth"><label>豆包语音鉴权方式</label><select id="mode"><option value="new">新版 · API Key</option><option value="legacy">旧版 · APP ID + Access Token</option></select><p id="help"></p><input type=text autocomplete=off hidden id="app" placeholder="数字 APP ID"></div><label id="keylabel">API Key</label><input id="key" type=password autocomplete=off placeholder="仅粘贴对应凭证"><p><a href="https://console.volcengine.com/speech/" target=_blank>豆包语音</a>　<a href="https://platform.minimax.io/" target=_blank>MiniMax 国际站</a></p><button id="save" class="primary">加密保存</button><p id="warning" role="alert"></p><button id="clear">清除当前平台凭证</button></dialog>
+
+<script>
+const $=id=>document.getElementById(id),el=(tag,t)=>{let e=document.createElement(tag);e.textContent=t;return e},btn=(t,f,on)=>{let b=el('button',t);b.onclick=f;if(on)b.className='on';return b}
+const lib={'本机':{'慧慧':'Microsoft Huihui','瑶瑶':'Microsoft Yaoyao','康康':'Microsoft Kangkang'},'豆包':{'知性灿灿':'zh_female_cancan_uranus_bigtts','儿童绘本 3.0':'multi_female_xiaoxue_v3_uranus_bigtts','甜美小源':'zh_female_tianmeixiaoyuan_uranus_bigtts','和蔼奶奶':'ICL_uranus_zh_female_heainainai_tob','贴心闺蜜':'ICL_uranus_zh_female_tiexinguimi_tob','自定义 ID':'custom'},MiniMax:{'温暖闺蜜':'Chinese (Mandarin)_Warm_Bestie','温暖女孩':'Chinese (Mandarin)_Warm_Girl','自定义 ID':'custom'}}
+let S,i=0,j=0,data,orig,rev
+const book=new URLSearchParams(location.search).get('book')
+const line=()=>S.shots[i].lines[j],pref=()=>S.prefs[line().role]??={engine:'本机',speed:95,pitch:0,voice:Object.keys(lib['本机'])[0]||'未安装音色'}
+async function post(path,x){let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...x,book})});let a=await r.json();if(a.error&&/HTTP 401/.test(a.error)){verified[x.engine]=false;settings()}if(a.error)throw Error(a.error==='豆包返回错误 55000000'?'豆包 55000000 · 服务端通用错误。请核对音色所属模型，稍后再试。':a.error);return a}
+function show(){refreshAssets();window.paintAssigned?.();let s=S.shots[i];$('rail').replaceChildren(el('h3','分镜台本'));S.shots.forEach((a,k)=>{let b=btn('',()=>{i=k;j=0;show()},i==k),m=el('img','');m.src='/img/'+book+'/'+(k?k-1:0);let t=el('span',a.name);t.append(el('small',(k?String(k).padStart(2,'0'):'自由文本')+'　·　'+Number(a.duration.toFixed(2))+' 秒'));b.append(m,t);$('rail').append(b)})
+$('title').textContent=s.name;$('pic').src='/img/'+book+'/'+(i?i-1:0);$('roles').replaceChildren(...s.lines.map((l,k)=>btn((k+1)+'　'+l.role,()=>{j=k;show()},k==j)));$('words').value=line().text;settings();count();takes()}
+function count(){$('count').textContent=line().text.length+' 字　·　可用 '+(line().end-line().start).toFixed(2)+' 秒'}
+function resourceFor(v,r){
+ if(/_v3_uranus_bigtts$/i.test(v))return 'doubao-seed-tts-3.0'
+ if(r&&r!='auto')return r
+ return v.startsWith('S_')?'seed-icl-2.0':/_(mars|moon)_/i.test(v)?'seed-tts-1.0':'seed-tts-2.0'
+}
+function resourceHint(){
+ let p=pref(),v=(p.id||'').trim()
+ $('resourceBox').hidden=p.engine!='豆包'||p.voice!='自定义 ID'
+ $('resource').disabled=/_v3_uranus_bigtts$/i.test(v);$('resource').value=$('resource').disabled?'doubao-seed-tts-3.0':p.resource||'auto'
+ $('resHint').textContent=(v?'将使用 '+resourceFor(v,p.resource)+'。':'')+'请以音色库标注为准。'+(!data.resources?' 当前服务尚未升级，切换模型需重启配音台。':'')
+}
+$('resource').onchange=()=>{pref().resource=$('resource').value;persist();resourceHint()}
+function settings(){resourceHint();let p=pref(),e=p.engine;$('eng').replaceChildren(...Object.keys(lib).map(k=>btn(k,()=>{if(e!=k){if(!Object.keys(lib[k]).length)return alert('请安装系统音色后重启工作室');p.engine=k;p.voice=Object.keys(lib[k])[0];settings()}},k==e)))
+$('voice').replaceChildren(...Object.keys(lib[e]).map(k=>new Option((S.stars.includes(e+k)?'★ ':'')+k,k)));if(e=='本机'&&!lib[e][p.voice])$('voice').add(new Option(p.voice+'（当前电脑不可用）',p.voice))
+$('voice').value=p.voice;$('fav').textContent=S.stars.includes(e+p.voice)?'★':'☆';$('extra').hidden=p.voice!=='自定义 ID';$('extra').value=p.id||'';$('speed').value=p.speed;$('pitch').value=p.pitch;$('speedval').textContent=(p.speed/100).toFixed(2)+' ×';$('pitchval').textContent=p.pitch+' 半音';$('note').textContent=e=='原版'?'已保留成片录音 · 可直接合成':e=='本机'?(lib[e][p.voice]?'系统离线合成 · 不消耗云端额度':'可复用原录音。生成新台词前请选用此电脑的音色。'):(data.ready[e]?(verified[e]?'已成功合成 · 按平台计费':'已填写 · 尚未验证'):'请在接口设置里填写 API Key');$('batch').textContent='批量生成 · '+line().role;persist()}
+function takes(){let a=S.takes.filter(x=>x.i===i&&x.j===j);$('list').replaceChildren();for(let t of a){let box=el('div',''),header=el('footer',''),link=el('a','下载 WAV');link.href='/take/'+book+'/'+t.id+'.wav';link.download=t.i+'-'+t.role+'-'+t.voice+'-'+t.id.slice(0,4)+'.wav';header.append(el('b',t.voice+' · '+t.seconds+' 秒'),link);let audio=el('audio','');audio.controls=true;audio.preload='metadata';audio.src=link.href;audio.onplay=()=>document.querySelectorAll('audio').forEach(x=>{if(x!==audio)x.pause()});let diff=t.seconds-t.limit;header.append(btn('采用',()=>{if(t.text!==line().text&&!confirm('同时恢复这条录音对应的文本？'))return;line().text=t.text;let v=Object.keys(lib[t.engine]).find(k=>k===t.voice);S.prefs[t.role]={engine:t.engine,voice:v||(t.engine=='本机'?t.voice:'自定义 ID'),id:v?'':t.voice,resource:t.resource||'auto',speed:Math.round(t.speed*100),pitch:t.pitch};S.takes=[t,...S.takes.filter(u=>u.id!==t.id)];show()}));box.append(header,el('small',t.engine+' · '+t.speed+'× · '+t.pitch+' 半音'+(diff>0?' · 超出 '+diff.toFixed(1)+' 秒':'')),audio,el('small',t.text));$('list').append(box)}if(!a.length)$('list').append(el('small','换个音色再生成，即可在此逐版试听。'))}
+async function render(batch){let p={...pref()},e=p.engine,v=lib[e][p.voice],role=line().role,items=[];if(e=='本机'&&!v)return $('msg').textContent='请先选择此电脑可用的音色';if(batch){S.shots.forEach((s,k)=>{if(k)s.lines.forEach((l,h)=>{if(l.role==role)items.push({i:k,j:h,...l})})})}else items=[{i,j,...line()}];if(e=='原版')return $('msg').textContent='原版只用于复用录音，生成新台词请先选择音色';if(e!='本机'&&!data.ready[e]){return openSettings(e)}let custom=v=='custom';if(custom)v=(p.id||'').trim();let resource=resourceFor(v||'',custom?p.resource:'auto');
+if(e=='豆包'&&resource=='doubao-seed-tts-3.0'){
+ if(!data.resources?.includes(resource))return $('msg').textContent='这是 3.0 音色。请关闭原配音台窗口，重新运行启动配音台.cmd 并刷新页面。'
+ if(data.legacy)return $('msg').textContent='豆包 3.0 请使用新版 API Key。'
+}
+if(e=='豆包'&&custom){
+ if(!/^[A-Za-z0-9_.-]+$/.test(v))return $('msg').textContent='请只粘贴音色 ID，去掉空格、引号和反斜杠。'
+ if(!data.resources&&resource!='seed-tts-2.0')return $('msg').textContent='当前服务仅支持公共音色 2.0。请关闭原启动窗口并重新启动配音台。'
+}
+if(!v||items.some(a=>!a.text.trim()))return $('msg').textContent='请填写文字及音色 ID';if((batch||e!='本机')&&!confirm('生成 '+items.length+' 条'+role+'录音。'+(e!='本机'?'文字将发送至 '+e+'，可能产生费用。':'本机离线合成。')))return
+$('movie').disabled=$('go').disabled=$('batch').disabled=true;let n=0;try{for(let a of items){$('msg').textContent='合成中 '+(n+1)+' / '+items.length;let r=await post('render',{role,engine:e,resource,voice:v,text:a.text,speed:p.speed/100,pitch:p.pitch});verified[e]=true;settings();S.takes.unshift({...a,...r,resource,voice:p.voice=='自定义 ID'?v:p.voice,engine:e,speed:p.speed/100,pitch:p.pitch,limit:a.end-a.start});persist();takes();n++} $('msg').textContent='已保存 '+n+' 条录音到本书的角色配音目录';if(!batch&&i==items[0].i&&j==items[0].j)$('list').querySelector('audio').play().catch(()=>{})}catch(err){$('msg').textContent=err.message;if(/HTTP 401/.test(err.message)){verified[e]=false;settings();$('msg').textContent=err.message+(data.authVersion<3?' · 完整错误码需重启配音台后获取。':'');$('msg').append(btn('检查接口设置',()=>openSettings(e),false))}}finally{$('movie').disabled=$('go').disabled=$('batch').disabled=false}}
+$('go').onclick=()=>render(false);$('batch').onclick=()=>render(true);const verified={}
+function updateForm(){
+ let dou=$('provider').value=='豆包',old=dou&&$('mode').value=='legacy'
+ $('auth').hidden=!dou;$('app').hidden=!old;$('keylabel').textContent=old?'Access Token':'API Key'
+ $('help').textContent=old?'同一语音应用的 APP ID 与 Access Token。不要填 Secret Key。':'打开豆包语音 → API Key 管理，在中间的 API Key 列点击眼睛，复制完整密钥。不要复制左侧名称、星号或右侧 APP ID。'
+ $('key').value='';$('app').value='';$('warning').textContent=old&&!data.authVersion?'当前服务仍是旧程序。请关闭原启动窗口，再双击启动配音台.cmd 后刷新。':''
+ $('save').disabled=old&&!data.authVersion
+}
+function openSettings(e){$('provider').value=e=='MiniMax'?e:'豆包';$('mode').value=data.legacy?'legacy':'new';updateForm();$('dlg').showModal()}
+$('config').onclick=()=>openSettings(pref().engine);$('provider').onchange=$('mode').onchange=updateForm
+$('close').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{$('key').value='';$('app').value=''}
+async function saveKey(clear){
+ let engine=$('provider').value,mode=engine=='豆包'?$('mode').value:'new',value=clear?'':$('key').value.trim().replace(/^(?:bearer\s+|x-api-key:\s*|authorization:\s*bearer\s+)/i,'').trim().replace(/^(['"`])(.+)\1$/,'$2').trim(),app=$('app').value.trim()
+ if(!clear&&/^(https?:|<|[{])/.test(value))return $('warning').textContent='请仅填写密钥值。'
+ if(!clear&&engine=='豆包'&&mode=='new'&&(/[*•]{3,}/.test(value)||/^api-key-\d{10,}$/i.test(value)||/^\d+$/.test(value)))return $('warning').textContent='看起来粘贴了星号、密钥名称或 APP ID。请复制 API Key 列中显示的完整密钥。'
+ if(!clear&&(!/^[!-~]+$/.test(value)||mode=='legacy'&&!/^[0-9]+$/.test(app)))return $('warning').textContent='请完整填写对应凭证，APP ID 只填数字。'
+ if(clear&&!confirm('清除 '+engine+' 的凭证？'))return
+ try{await post('key',{engine,value,mode,app,clear});data.ready[engine]=!!value;verified[engine]=false;if(engine=='豆包')data.legacy=mode=='legacy'&&!clear;$('dlg').close();$('msg').textContent=clear?'已清除':'凭证已保存，首次合成成功后显示验证结果。';settings()}catch(err){$('warning').textContent=err.message}
+}
+$('save').onclick=()=>saveKey(false);$('clear').onclick=()=>saveKey(true);
+$('fav').onclick=()=>{let k=pref().engine+pref().voice;S.stars=S.stars.includes(k)?S.stars.filter(x=>x!=k):[...S.stars,k];settings()};$('voice').onchange=e=>{pref().voice=e.target.value;settings()};$('extra').oninput=e=>{pref().id=e.target.value;pref().resource='auto';persist();resourceHint()};for(let k of ['speed','pitch'])$(k).oninput=e=>{pref()[k]=+e.target.value;settings()};$('words').oninput=e=>{line().text=e.target.value;persist();count()};$('reset').onclick=()=>{line().text=orig[i].lines[j].text;show()};$('export').onclick=()=>{let a=el('a','');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='绘本配音方案.json';a.click();URL.revokeObjectURL(a.href)}
+</script><script src="/edit.js"></script><dialog id="studio"><footer><h2>一键合成视频</h2><button id="dismiss">关闭</button></footer>
+<small>1080p / 24 fps</small>
+<div id="cast"></div>
+<label>背景音乐音量 <output id="mv">100%</output></label><input id="music" type="range" min="0" max="150" step="5" value="100">
+<small>已导入的配乐随人声自动降低。字幕跟随录音，较长的台词会延长对应镜头。</small>
+<p id="summary"></p><progress id="meter" max="26" value="0"></progress><div id="progress" role="status"></div>
+<button class="primary" id="startFilm">确认合成</button><nav id="links"></nav></dialog>
+<style>
+#studio{width:min(540px,95vw);padding:25px}#cast footer{padding:12px 0;border-bottom:1px solid #e2e6df;gap:10px}#cast small{flex:1;min-width:0;overflow-wrap:anywhere}#cast b{min-width:46px}#cast button{padding:6px 12px}#meter{width:100%;accent-color:#176657}#progress{color:#945022;overflow-wrap:anywhere}#links a{font-weight:bold;padding:6px}#movie{background:#17594f;color:white;border:0;padding:10px 15px;font-weight:bold}#studio h2{margin:0}#studio button:disabled{cursor:wait}
+#roleEditor{padding:14px;background:#eff5ef;border-radius:12px;margin:4px 0 10px}
+#roleEditor label{margin:6px 0 2px}#roleEditor nav{justify-content:flex-end;margin-top:10px}
+#roleEditor select{min-width:0}#roleEditor input[type=text]{margin-top:8px}
+#roleEditor #applyRole{background:#176657;color:white}#roleError{color:#a04424}
+#cast footer button{white-space:nowrap}#studio{max-height:92dvh;overflow:auto}
+</style>
+<script>
+const endpoint='/file/'+book
+async function movieReq(path,obj){
+ let r
+ try{r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...obj,book,rev})})}
+ catch{throw Error('导出服务未连接。请确认配音台和导出服务已启动，请检查工作室窗口。')}
+ if(!r.ok)throw Error('本地导出服务错误 '+r.status)
+ let x=await r.json();if(x.error)throw Error(x.error);return x
+}
+function filmLines(){
+ return S.shots.slice(1).flatMap((s,k)=>s.lines.map((l,h)=>{
+  const p=S.prefs[l.role]||{},engine=p.engine,voice=p.voice=='自定义 ID'?(p.id||'').trim():p.voice
+  const id=p.voice=='自定义 ID'?voice:lib[engine]?.[voice]
+  const resource=engine=='豆包'?resourceFor(id||'',p.voice=='自定义 ID'?p.resource:'auto'):'auto'
+  let a={...l,i:k+1,j:h,engine,voice,idForApi:id,resource,speed:p.speed/100,pitch:p.pitch,limit:l.end-l.start}
+  a.matches=S.takes.filter(t=>['i','j','role','text','engine','voice','speed','pitch'].every(key=>a[key]===t[key])&&(!t.resource||engine!='豆包'||a.resource==t.resource)).map(t=>t.id)
+  return a
+ }))
+}
+let film=[],running=false
+function setLinks(result){
+ const area=$('links');area.replaceChildren()
+ if(!result)return
+ for(let [ext,text] of [['mp4','下载 1080P 成片'],['srt','下载字幕']]){
+ let a=el('a',text);a.href=endpoint+'/'+result.name+'.'+ext;area.append(a)}
+ area.append(el('small','已保存到项目「13-最终成片」文件夹 · '+result.name))
+}
+function changeRole(l,row){
+ if(running)return
+ const role=l.role,old=S.prefs[role]||{engine:'本机',voice:Object.keys(lib['本机'])[0]||'未安装音色',speed:95,pitch:0}
+ const panel=el('div','')
+ panel.id='roleEditor'
+ panel.innerHTML='<b></b><label for="roleEngine">平台</label><select id="roleEngine"></select><label for="roleVoice">音色</label><select id="roleVoice"></select><input id="roleId" type="text" placeholder="输入平台音色 ID"><label id="roleType">豆包音色类型</label><label>语速 <output id="roleRate"></output><input type="range" id="roleSpeed" min="70" max="130" step="5"></label><label>音调 <output id="roleTone"></output><input type="range" id="rolePitch" min="-4" max="4"></label><div id="roleError" role="alert"></div><nav><button id="cancelRole">取消</button><button id="applyRole">应用音色</button></nav>'
+ panel.querySelector('b').textContent=role+' · 声音设置'
+ row.after(panel)
+ const engine=$('roleEngine'),voice=$('roleVoice'),id=$('roleId'),type=$('resource').cloneNode(true)
+ type.id='roleResource';$('roleType').append(type)
+ const previous=$('startFilm').disabled
+ $('startFilm').disabled=true
+ const buttons=[...$('cast').querySelectorAll('footer button')]
+ buttons.forEach(b=>b.disabled=true)
+ function cancel(){panel.remove();buttons.forEach(b=>b.disabled=false);$('startFilm').disabled=previous;row.querySelector('button').focus()}
+ $('cancelRole').onclick=cancel
+ function detail(){
+  id.hidden=voice.value!=='自定义 ID'
+  $('roleType').hidden=id.hidden||engine.value!=='豆包'
+  type.disabled=/_v3_uranus_bigtts$/i.test(id.value.trim())
+  if(type.disabled)type.value='doubao-seed-tts-3.0'
+  $('roleError').textContent=''
+ }
+ function populate(){
+  const e=engine.value
+  voice.replaceChildren(...Object.keys(lib[e]).map(k=>new Option((S.stars.includes(e+k)?'★ ':'')+k,k)))
+  if(old.engine===e&&lib[e][old.voice])voice.value=old.voice
+  id.value=old.engine===e?old.id||'':''
+  type.value=old.engine===e?old.resource||'auto':'auto'
+  detail()
+ }
+ engine.replaceChildren(...Object.keys(lib).map(k=>new Option(k,k)))
+ engine.value=old.engine;engine.onchange=populate;voice.onchange=detail
+ id.oninput=()=>{type.value='auto';detail()}
+ populate()
+ const speed=$('roleSpeed'),pitch=$('rolePitch')
+ speed.value=old.speed;pitch.value=old.pitch
+ function values(){$('roleRate').textContent=(speed.value/100).toFixed(2)+' ×';$('roleTone').textContent=pitch.value+' 半音'}
+ speed.oninput=pitch.oninput=values;values()
+ $('applyRole').onclick=()=>{
+  if(!voice.value)return alert('请安装系统音色后重启工作室')
+  const e=engine.value,v=voice.value,custom=v==='自定义 ID',raw=id.value.trim()
+  if(custom&&(!raw||raw.length>=120||(e==='豆包'&&!/^[A-Za-z0-9_.-]+$/.test(raw)))){
+   $('roleError').textContent='请填写有效的音色 ID';id.focus();return
+  }
+  const next={engine:e,voice:v,speed:+speed.value,pitch:+pitch.value}
+  if(custom){next.id=raw;next.resource=type.value}
+  S.prefs[role]=next;persist();settings();planFilm()
+ }
+ voice.focus({preventScroll:true});panel.scrollIntoView({block:'nearest'})
+}
+async function planFilm(){
+ if(!data||running)return
+ document.querySelectorAll('audio').forEach(a=>a.pause())
+ $('startFilm').onclick=generateMovie;if(!$('studio').open)$('studio').showModal()
+ $('startFilm').disabled=true;$('summary').textContent='正在核对录音与分镜…';$('progress').textContent='';$('meter').value=0
+ $('cast').replaceChildren();setLinks(S.lastMovie)
+ try{
+ film=filmLines()
+ const current=await (await fetch('/data')).json();data.ready=current.ready;data.legacy=current.legacy
+ const checked=await movieReq('/plan',{ids:film.flatMap(a=>a.matches).slice(0,3000)});const ids=new Set(checked.ids)
+ let err=checked.missing.length?["请导入第 "+checked.missing.join("、")+" 镜视频。"]:[]
+ for(let a of film){a.id=a.matches.find(x=>ids.has(x));if(!a.text.trim())err.push('第 '+a.i+' 镜台词为空。')}
+ for(let role of new Set(film.map(l=>l.role))){
+ let group=film.filter(a=>a.role==role),a=group[0],row=el('footer',''),need=group.filter(x=>!x.id).length
+ let desc=(a.idForApi||!need)?a.engine+' · '+a.voice+' · '+a.speed+'× · '+a.pitch+' 半音':'请先选择声音'
+ row.append(el('b',role),el('small',desc+'　'+group.length+' 条'),btn('选音色',()=>changeRole(a,row)))
+ $('cast').append(row)
+ if(need&&!a.idForApi)err.push(role+' 尚未选择音色。')
+ else if(need&&a.engine=='原版')err.push(role+' 有新台词，请选择音色。');else if(need&&a.engine!='本机'&&!data.ready[a.engine])err.push(role+' 缺少 '+a.engine+' 凭证，请在接口设置填写。')
+ else if(need&&a.engine=='豆包'&&a.resource=='doubao-seed-tts-3.0'&&data.legacy)err.push('豆包 3.0 需要新版 API Key。')
+ }
+ const missing=film.filter(x=>!x.id),cloud=missing.filter(x=>x.engine!='本机'&&x.engine)
+ $('summary').textContent=film.length+' 条台词，复用 '+(film.length-missing.length)+' 条，新生成 '+missing.length+' 条。'+(cloud.length?'其中 '+cloud.length+' 条将发送给所选云端平台，可能产生费用。':'')
+ $('progress').textContent=err.join(' ');$('startFilm').disabled=!!err.length
+ $('startFilm').textContent=cloud.length?'确认云端用量并合成视频':'开始合成视频'
+ }catch(e){$('progress').textContent=e.message}
+}
+$('movie').onclick=planFilm
+$('dismiss').onclick=()=>$('studio').close()
+$('studio').oncancel=e=>{if(running||$('roleEditor')){e.preventDefault();$('cancelRole')?.click()}}
+$('music').oninput=()=>{S.music=+$('music').value;$('mv').textContent=S.music+'%';persist()}
+async function generateMovie(){
+ if(running)return
+ running=true
+ const lock=[...$('studio').querySelectorAll('button,input')]
+ lock.forEach(b=>b.disabled=true);$('startFilm').textContent='合成中，请勿关闭页面'
+ $('meter').max=film.length+1
+ let item
+ try{
+ for(let n=0;n<film.length;n++){
+ item=film[n]
+ if(!item.id){
+ $('progress').textContent='第 '+item.i+' 镜 · '+item.role+'　正在配音 '+(n+1)+' / '+film.length
+ const {matches,idForApi,...record}=item
+ let r=await post('render',{role:item.role,engine:item.engine,voice:idForApi,resource:item.resource,text:item.text,speed:item.speed,pitch:item.pitch})
+ item.id=r.id;S.takes.unshift({...record,...r});await flush()
+ }
+ $('meter').value=n+1
+ }
+ item=null;$('progress').textContent='配音完成，正在混音、同步字幕并编码 1080P 视频…'
+ await flush();const result=await movieReq('/movie',{music:+$('music').value/100,scenes:S.shots.slice(1).map((s,k)=>film.filter(a=>a.i==k+1).map(({id,role,text})=>({id,role,text})))})
+ $('meter').value=film.length+1
+ $('progress').textContent='已导出 '+result.duration+' 秒。'+(result.extended.length?'为保留完整台词，已延长第 '+result.extended.join('、')+' 镜。':'')
+ rev=result.rev;delete result.rev;S.lastMovie=result;data.project.exports.push(result.name);persist();setLinks(result)
+ }catch(err){$('progress').textContent=(item?'第 '+item.i+' 镜 · '+item.role+'：':'')+err.message+' 已生成的录音已保留，重新打开合成窗口可继续。'}
+ finally{running=false;lock.forEach(b=>b.disabled=false);$('startFilm').textContent='重新检查方案';$('startFilm').onclick=()=>{$('startFilm').onclick=generateMovie;planFilm()};takes()}
+}
+$('startFilm').onclick=generateMovie
+</script>
+<link rel="stylesheet" href="studio.css"><script src="shelf.js"></script><script src="timeline.js"></script></html>
