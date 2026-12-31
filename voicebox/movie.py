@@ -134,7 +134,7 @@ def compose(j,shots,*,project=None):
             filters.append(f'[{k}:v]fps=24,scale=1536:864:force_original_aspect_ratio=decrease,pad=1536:864:(ow-iw)/2:(oh-ih)/2,format=yuv420p,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop={n},trim=end_frame={n},setsar=1[v{k}]')
         filters.append(''.join(f'[v{k}]' for k in range(nshots))+f'concat=n={nshots}:v=1:a=0,settb=1/24,setpts=N,ass=story.ass,fade=in:d=0.4,fade=out:st={duration-.55}:d=0.55,scale=1920:1080:flags=lanczos[v]')
         # loudnorm can flush a partial 100 ms block. Align after resampling.
-        audio_fx=(f'loudnorm=I=-17:TP=-1.8:LRA=9,aresample={SR},'
+        audio_fx=(f'loudnorm=I=-17:TP=-1.8:LRA=9,aresample={SR}:ochl=stereo,aformat=channel_layouts=stereo,'
                   f'apad=whole_len={samples},atrim=end_sample={samples},asetpts=N/SR/TB')
         run(*args,'-i','mix.wav','-filter_complex_threads',3,'-filter_complex',';'.join(filters),'-map','[v]','-map',f'{nshots}:a','-af',audio_fx,'-ar',SR,'-c:a','aac','-b:a','192k','-r','24','-c:v','libx264','-threads',6,'-preset','veryfast','-crf',17,'-pix_fmt','yuv420p','-movflags','+faststart','story.mp4',cwd=w)
         meta=json.loads(sp.check_output([PROBE,'-v','error','-show_streams','-of','json',str(w/'story.mp4')]))['streams']
