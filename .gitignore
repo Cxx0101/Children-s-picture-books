@@ -29,3 +29,15 @@
 !/voicebox/studio.css
 !/voicebox/work.css
 !/voicebox/template.ass
+
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/installers.yml
+!/release/
+/release/*
+!/release/build.py
+!/release/windows.iss
+!/release/notes.md
+!/voicebox/desktop.py

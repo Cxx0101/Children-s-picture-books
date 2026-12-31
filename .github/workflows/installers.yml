@@ -1,0 +1,53 @@
+name: Desktop installers
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt pyinstaller==6.16.0 certifi
+      - name: Build, install and test
+        run: python -X utf8 release/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoonPond-${{ matrix.os }}
+          path: out/MoonPond-*
+          if-no-files-found: error
+          retention-days: 5
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Publish validated installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd installers
+          test -s MoonPond-Windows-x64-Setup.exe
+          test -s MoonPond-macOS-arm64.pkg
+          test -s MoonPond-macOS-x64.pkg
+          sha256sum MoonPond-* > SHA256SUMS.txt
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title '月亮池绘本工作室 1.0.0' --notes-file ../release/notes.md MoonPond-* SHA256SUMS.txt

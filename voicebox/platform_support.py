@@ -6,6 +6,8 @@ MAC = sys.platform == 'darwin'
 WINDOWS = sys.platform == 'win32'
 
 def media_tool(name):
+    if getattr(sys, 'frozen', False):
+        return str(Path(sys._MEIPASS) / (name + ('.exe' if WINDOWS else '')))
     path = shutil.which(name)
     if path:
         return path

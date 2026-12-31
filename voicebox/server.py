@@ -3,7 +3,7 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 D=Path(__file__).resolve().parent
 R=D.parent
-T=D/'takes';T.mkdir(exist_ok=True)
+T=D/'takes'
 host='127.0.0.1:8765'
 from platform_support import MAC, LOCAL_VOICES, media_tool
 pw=shutil.which('powershell.exe') or str(Path.home()/'.cache/codex-runtimes/codex-primary-runtime/dependencies/native/powershell/pwsh.exe')
@@ -185,6 +185,7 @@ class Handler(BaseHTTPRequestHandler):
   except RuntimeError as e:self.send({'error':str(e)})
   except Exception:self.send({'error':'合成失败，请检查语音引擎、网络或文本长度'})
 if __name__=='__main__':
+ T.mkdir(exist_ok=True)
  server=ThreadingHTTPServer(('127.0.0.1',8765),Handler)
  import movie
  threading.Thread(target=movie.serve,args=(shots,),daemon=True).start()

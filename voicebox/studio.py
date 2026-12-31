@@ -16,7 +16,7 @@ def presets(name=None,value=None):
             return {k:json.loads(v) for k,v in db.execute('select * from voices order by name')}
     finally:db.close()
 def info():
-    return dict(localVoices=LOCAL_VOICES,authVersion=4,legacy=isinstance(tts.keys['豆包'],tuple),resources=tts.resources,ready={k:bool(v) for k,v in tts.keys.items()})
+    return dict(desktop=getattr(sys,'frozen',False),localVoices=LOCAL_VOICES,authVersion=4,legacy=isinstance(tts.keys['豆包'],tuple),resources=tts.resources,ready={k:bool(v) for k,v in tts.keys.items()})
 def configure(x):
     old=tts.keys.copy()
     try:
@@ -237,6 +237,11 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 if self.headers.get('Content-Type')!='application/json' or not 0<size<16000000:return self.send_error(400)
                 x=json.loads(self.rfile.read(size))
+                if path=='quit' and getattr(sys,'frozen',False):
+                    if movie.LOCK.locked():raise RuntimeError('正在导出，请稍后退出')
+                    self.send(dict(ok=True))
+                    threading.Thread(target=self.server.shutdown,daemon=True).start()
+                    return
                 if path=='movie':result=runfilm(lookup(x['book']),x)
                 elif path=='render':
                     b=lookup(x['book'])
@@ -266,7 +271,7 @@ def bridge():
     timer.daemon=True
     timer.start()
 
-if __name__=='__main__':
+def main():
     try:app=ThreadingHTTPServer(('127.0.0.1',8770),Handler)
     except OSError:
         with http.urlopen(ORIGIN+'/data',timeout=3) as r:
@@ -277,6 +282,8 @@ if __name__=='__main__':
     HOME.mkdir(exist_ok=True)
     try:tts.keys.update(vault.load())
     except RuntimeError as exc:print(exc,flush=True)
-    if '--open' in sys.argv:webbrowser.open(ORIGIN)
+    if '--open' in sys.argv or getattr(sys,'frozen',False):webbrowser.open(ORIGIN)
     print('绘本工作室 '+ORIGIN,flush=True)
-    app.serve_forever()
+    with app:app.serve_forever()
+
+if __name__=='__main__':main()

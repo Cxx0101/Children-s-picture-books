@@ -26,6 +26,7 @@ function show(t){
 }
 async function load(id=location.hash.slice(1)){
  db=await (await fetch('/library')).json()
+ $('quit').hidden=!db.desktop
  if(db.themes.length)show(db.themes.find(t=>t.id===id)||db.themes[0])
  else $('theme').showModal()
 }
@@ -64,5 +65,10 @@ $('copy').onclick=async()=>{
  $('copy').disabled=true;$('copy').textContent='备份中…'
  try{alert('已备份到 '+(await post('backup',{id:current.id,theme:true})).file)}
  finally{$('copy').disabled=false;$('copy').textContent='备份主题'}
+}
+$('quit').onclick=async()=>{
+ if(!confirm('请先确认其他页面已保存，并等待配音、导入和备份结束。现在退出工作室？'))return
+ await post('quit',{})
+ document.body.replaceChildren(el('h2','工作室已退出，可以关闭本页。'))
 }
 window.onpageshow=()=>load()

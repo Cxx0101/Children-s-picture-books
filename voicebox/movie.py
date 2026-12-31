@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 D=Path(__file__).resolve().parent
 R=D.parent
 from platform_support import MAC, WINDOWS, media_tool
-if WINDOWS:sys.path.insert(0,str(R/'mix/lib'))
+if WINDOWS and not getattr(sys,"frozen",False):sys.path.insert(0,str(R/'mix/lib'))
 import numpy as np
 FF=media_tool('ffmpeg')
 PROBE=media_tool('ffprobe')
